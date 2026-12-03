@@ -10,6 +10,14 @@ EOT
     loadbalancer_id = string
     name            = string
   }))
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_rule_lookup : (
+        (can(regex("^[a-zA-Z_0-9.-]+$", v.name))) && (length(v.name) >= 1 && length(v.name) <= 80) && (can(regex("[a-zA-Z0-9_]$", v.name))) && (can(regex("^[a-zA-Z0-9]", v.name)))
+      )
+    ])
+    error_message = "all of: only word characters, numbers, underscores, periods, and hyphens allowed; must be between 1 and 80 characters; must end with a word character, number, or underscore; must start with a word character or number"
+  }
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
