@@ -24,6 +24,13 @@ EOT
     ])
     error_message = "all of: only word characters, numbers, underscores, periods, and hyphens allowed; must be between 1 and 80 characters; must end with a word character, number, or underscore; must start with a word character or number"
   }
-  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_rule_lookup : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.loadbalancer_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
 }
 
